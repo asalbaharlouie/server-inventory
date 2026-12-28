@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>دفترچه‌ی سرورها</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f22);--ink:light-dark(#10282b,#e9f3f2);--soft:light-dark(#e3f1f0,#12343a);--teal:light-dark(#0c5c64,#0a474e);--link:light-dark(#0c5c64,#7fd3d3);--saf:#f7b719;--line:light-dark(#b9d5d4,#2a5459)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.9 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+.top{background:var(--teal);color:#fff}.soft{background:var(--soft)}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.3;font-weight:800;margin:0 0 6px}
+h2{font-size:clamp(25px,3.4vw,33px);line-height:1.4;font-weight:800;margin:0 0 8px}
+h3{font-size:21px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:66ch}
+code,pre{font-family:"JetBrains Mono",monospace;font-size:15px;direction:ltr;unicode-bidi:isolate;font-variant-ligatures:none}
+pre{overflow-x:auto;text-align:left;margin:8px 0;padding:12px 16px;background:#0a2a2e;color:#e6f4f2;border-radius:8px}
+.play{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:22px;align-items:start}
+#say{position:sticky;top:0;padding-block:10px;background:var(--teal)}#say b{display:block;font-size:26px;line-height:1.5;color:var(--saf)}#say p{font-size:18px}
+.sw{direction:ltr;background:#fff;color:#22313a;border-radius:10px;padding:14px;font-family:system-ui,sans-serif}
+.sw i{font-style:normal;font-weight:700;display:block;margin:10px 0 4px;font-size:15px}
+.sw button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;margin:0 0 5px;padding:5px 8px;border:2px solid var(--c);border-radius:6px;background:color-mix(in srgb,var(--c) 14%,#fff);color:#22313a;font:600 14px "JetBrains Mono",monospace;cursor:pointer;text-align:left}
+.sw button span{background:var(--c);color:#10282b;border-radius:4px;padding:3px 0;width:68px;text-align:center;font-size:13px;flex:none}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px var(--saf)}
+:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:16px}
+table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:start;padding:10px 6px;border-bottom:1px solid var(--line)}th{color:var(--link)}
+ol{margin:12px 0 0;padding-inline-start:26px}li{margin-bottom:14px}li::marker{font-weight:800;color:var(--link)}
+@media(max-width:760px){.play,.two{grid-template-columns:minmax(0,1fr);gap:18px}#say{order:-1}table{font-size:14px}td code{font-size:13px}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>صفحه‌ی docs چه می‌گوید؟</h1>
+<p>صفحه‌ی <code>/docs</code> لیست کارهایی است که برنامه بلد است. روی هر خط بزن تا بگویم چه کار می‌کند.</p>
+<div class="play"><div id="say" aria-live="polite"></div><div class="sw" id="sw"></div></div>
+</div></header>
+<main>
+<section class="band"><div class="in"><h2>برنامه یک دفترچه است</h2>
+<p>مشخصات سرورها را در آن می‌نویسی تا گم نشوند. فقط یادداشت است؛ به سرور واقعی وصل نمی‌شود و چیزی را خاموش یا روشن نمی‌کند.</p>
+<table><thead><tr><th>نام</th><th>IP</th><th>وضعیت</th></tr></thead><tbody>
+<tr><td><code>web-1</code></td><td><code>10.0.0.5</code></td><td>روشن (<code>active</code>)</td></tr>
+<tr><td><code>db-1</code></td><td><code>10.0.0.6</code></td><td>در حال تعمیر (<code>maintenance</code>)</td></tr>
+<tr><td><code>test-1</code></td><td><code>10.0.0.7</code></td><td>خاموش (<code>off</code>)</td></tr></tbody></table>
+<p style="font-size:15px;margin-top:8px">این سه سرور مثال‌اند.</p></div></section>
+
+<section class="band soft"><div class="in"><h2>سرور با یوزر فرق دارد</h2>
+<p><b>سرور</b> چیزی است که در دفترچه می‌نویسی. <b>یوزر</b> آدمی است که دفترچه را باز می‌کند. دو جور یوزر داریم:</p>
+<div class="two"><div><h3><code>admin</code> رئیس</h3><p>می‌بیند، می‌سازد، عوض می‌کند و پاک می‌کند. تو همین هستی.</p></div>
+<div><h3><code>viewer</code> مهمان</h3><p>فقط سرورها را می‌بیند. اگر بخواهد چیزی را پاک کند، برنامه اجازه نمی‌دهد.</p></div></div></div></section>
+
+<section class="band"><div class="in"><h2>اولین سرورت را بساز</h2>
+<p>برنامه باید در VS Code روشن باشد.</p>
+<ol><li>در مرورگر <code>http://127.0.0.1:8000/docs</code> را باز کن.</li>
+<li>دکمه‌ی <b>Authorize</b> را بزن. یوزرنیم <code>admin</code> است. پسورد در فایل <code>.env</code> جلوی <code>ADMIN_PASSWORD</code> نوشته شده. بعد پنجره را با <b>Close</b> ببند.</li>
+<li>خط سبز <code>POST /servers</code> را باز کن و <b>Try it out</b> را بزن.</li>
+<li>متن داخل کادر را پاک کن، این را بنویس و <b>Execute</b> را بزن:<pre>{"name": "web-1", "ip": "10.0.0.5"}</pre></li>
+<li>خط آبی <code>GET /servers</code> را باز کن، <b>Try it out</b> و بعد <b>Execute</b>. سرورت را در لیست می‌بینی.</li></ol></div></section>
+
+<section class="band soft"><div class="in"><h2>جواب برنامه یک عدد دارد</h2>
+<div class="two"><div><h3>با ۲ شروع شود: انجام شد</h3><p><code>200</code> درست بود. <code>201</code> ساخته شد. <code>204</code> پاک شد.</p></div>
+<div><h3>با ۴ شروع شود: یک چیزی کم است</h3><p><code>401</code> لاگین نکرده‌ای. <code>403</code> اجازه نداری. <code>404</code> پیدا نشد. <code>409</code> این اسم قبلاً هست. <code>422</code> چیزی را غلط نوشته‌ای.</p></div></div></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),C={GET:'#61affe',POST:'#49cc90',PATCH:'#50e3c2',DELETE:'#ff7b7b'};
+const R=[
+['health','GET','/health','روشنی؟','از برنامه می‌پرسی روشن است یا نه. اگر باشد، می‌گوید ok. لاگین هم نمی‌خواهد.'],
+['auth','POST','/auth/login','لاگین کن','یوزرنیم و پسورد را می‌گیرد و اجازه‌ی ورود می‌دهد. دکمه‌ی Authorize همین کار را برایت انجام می‌دهد، پس لازم نیست این خط را باز کنی.'],
+['users','POST','/users','یوزر جدید بساز','مثلاً برای همکارت یک یوزر مهمان می‌سازی تا فقط ببیند.'],
+['users','GET','/users','یوزرها را نشان بده','لیست آدم‌هایی که اجازه‌ی ورود دارند. فقط رئیس می‌بیند.'],
+['servers','POST','/servers','سرور جدید بنویس','اسم و IP را می‌دهی و یک خط به دفترچه اضافه می‌شود. برنامه به هر سرور یک شماره (id) می‌دهد.'],
+['servers','GET','/servers','همه‌ی سرورها را نشان بده','کل دفترچه را نشان می‌دهد. اگر چیزی ننوشته باشی، جواب [] است، یعنی خالی.'],
+['servers','GET','/servers/{server_id}','یک سرور را نشان بده','شماره‌ی سرور را می‌دهی، مثلاً 1، و فقط همان را می‌بینی.'],
+['servers','PATCH','/servers/{server_id}','یک سرور را عوض کن','مثلاً وضعیتش را از روشن به در حال تعمیر تغییر می‌دهی. بقیه‌ی چیزها دست نمی‌خورند.'],
+['servers','DELETE','/servers/{server_id}','یک سرور را پاک کن','آن خط از دفترچه حذف می‌شود. خود سرور واقعی کاری‌اش نمی‌شود.']];
+let g='';
+$('sw').innerHTML=R.map((r,i)=>(r[0]!==g?`<i>${g=r[0]}</i>`:'')+`<button data-n="${i}" style="--c:${C[r[1]]}"><span>${r[1]}</span>${r[2]}</button>`).join('');
+const show=n=>{$('say').innerHTML=`<b>${R[n][3]}</b><p>${R[n][4]}</p>`;$('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n))};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.n)};
+show(5);
+}
+</script></body></html>

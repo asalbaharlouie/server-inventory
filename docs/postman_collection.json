@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "Server Inventory",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "server_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/auth/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set(\"token\", pm.response.json().access_token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Create server",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": "{{base_url}}/servers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"postman-1\",\n  \"ip\": \"10.0.0.9\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set(\"server_id\", pm.response.json().id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. List servers",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/servers"
+      }
+    },
+    {
+      "name": "4. Get one server",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/servers/{{server_id}}"
+      }
+    },
+    {
+      "name": "5. Update server",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": "{{base_url}}/servers/{{server_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"maintenance\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6. Delete server",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/servers/{{server_id}}"
+      }
+    },
+    {
+      "name": "Without login (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/servers",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    }
+  ]
+}

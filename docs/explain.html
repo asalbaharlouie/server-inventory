@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<title>راهنمای کد سرورها</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1f22);--ink:light-dark(#10282b,#e9f3f2);--soft:light-dark(#e3f1f0,#12343a);--teal:light-dark(#0c5c64,#0a474e);--link:light-dark(#0c5c64,#7fd3d3);--saf:#f7b719;--red:#d8412f;--line:light-dark(#b9d5d4,#2a5459);--mute:light-dark(#47656a,#a5c1c1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.9 Vazirmatn,Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.in{max-width:1160px;margin:auto}
+.top{background:var(--teal);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.3;font-weight:800;margin:0 0 6px}
+h2{font-size:clamp(25px,3.4vw,34px);line-height:1.4;font-weight:800;margin:0 0 8px}
+h3{font-size:21px;margin:0;font-weight:800;line-height:1.5}
+p{margin:0 0 12px;max-width:68ch}
+code,pre{font-variant-ligatures:none;font-family:"JetBrains Mono",monospace;font-size:14px;direction:ltr;unicode-bidi:isolate}
+code{overflow-wrap:anywhere}
+pre{overflow-x:auto;align-self:start;text-align:left;margin:0;padding:16px;background:#0a2a2e;color:#e6f4f2;border-radius:8px;line-height:1.75}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{font:600 15px Vazirmatn,Tahoma,sans-serif;min-height:44px;padding:6px 16px;border-radius:22px;border:2px solid #ffffff80;background:none;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:var(--saf);border-color:var(--saf);color:#10282b}
+:focus-visible{outline:3px solid var(--saf);outline-offset:3px}
+.road{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.road li{background:#ffffff1c;border-radius:10px;padding:14px;opacity:.5;transition:background .3s,opacity .3s;transition-delay:calc(var(--i)*.18s)}
+.road b{display:block;font-size:18px}.road code{font-size:13px}.road span{display:block;font-size:14px;line-height:1.7;margin-top:6px}
+.road .ok{background:#fff;color:#10282b;opacity:1}
+.road .no{background:var(--red);color:#fff;opacity:1}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 22px;align-items:center;margin-top:18px;min-height:112px}
+.res strong{font:800 clamp(48px,8vw,76px)/1 Vazirmatn,sans-serif;color:var(--saf);direction:ltr}
+.res p{margin:0}
+nav{display:flex;gap:20px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--saf)}
+nav a{flex:none;color:#10282b;font-weight:600;text-decoration:none;padding:8px 0}
+.file{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:10px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.fh{border-top:6px solid var(--saf);padding-top:16px;margin-top:44px}.fh h3{font-size:26px}.fh h3 code{font-size:25px;color:var(--link)}h4{font-size:18px;margin:0 0 4px;line-height:1.5}.jump{display:flex;flex-wrap:wrap;gap:4px 20px}.jump a{padding:9px 0}
+.file:last-child{padding-bottom:0}
+ul{margin:0;padding-inline-start:20px}li{margin-bottom:6px}
+.soft{background:var(--soft)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin:18px 0 0}
+dt{font-weight:800;font-size:20px}dt code{font-size:22px}dd{margin:0}
+.three dt{color:var(--link)}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;margin-top:14px}
+.copy{border-color:var(--link);color:var(--link);margin-top:10px}
+a{color:var(--link)}
+@media(max-width:760px){.road{grid-template-columns:minmax(0,1fr);gap:6px}.road li{padding:8px 14px}.road b{display:inline;margin-inline-end:8px}.road span{margin:0}.file,.run,dl{grid-template-columns:minmax(0,1fr)}dl{gap:14px}}
+@media(prefers-reduced-motion:reduce){.road li{transition:none}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>یک درخواست از کجا رد می‌شود؟</h1>
+<p>برنامه مثل یک رستوران است. می‌خواهی سرور <code>web-1</code> را بسازی. یک حالت را انتخاب کن و ببین کدام فایل راهت می‌دهد و کدام جلویت را می‌گیرد.</p>
+<div class="pick" id="pick"></div>
+<ol class="road" id="road"></ol>
+<div class="res" aria-live="polite"><strong id="num"></strong><p id="why"></p></div>
+</div></header>
+
+<nav aria-label="بخش‌ها"><a href="#files">فایل‌ها</a><a href="#crud">چهار کار CRUD</a><a href="#codes">کد خطاها</a><a href="#watch">Log، Metric، Trace</a><a href="#run">اجرا</a><a href="#quiz">تمرین</a></nav>
+
+<main>
+<section class="band" id="files"><div class="in">
+<h2>هفت فایل، هر کدام یک کار</h2>
+<p>همه در پوشه‌ی <code>app/</code> هستند. کد کامل هر فایل اینجاست، تکه به تکه. اول <code>main.py</code> را بخوان.</p>
+
+<div class="jump"><a href="#main"><code>main.py</code></a><a href="#schemas"><code>schemas.py</code></a><a href="#models"><code>models.py</code></a><a href="#database"><code>database.py</code></a><a href="#auth"><code>auth.py</code></a><a href="#config"><code>config.py</code></a><a href="#telemetry"><code>telemetry.py</code></a></div>
+<div class="fh" id="main"><h3><code>main.py</code> گارسون</h3><p>آدرس‌های API اینجا هستند. بیشتر تابع‌ها یک شکل دارند: آدرس، نگهبان، کار با دیتابیس، جواب.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p><code>import</code> یعنی «این ابزار را بیاور». بعضی از کتابخانه‌ها می‌آیند و آن‌هایی که با <code>app.</code> شروع می‌شوند از فایل‌های خودمان.</p></div>
+<pre>import asyncio
+from contextlib import asynccontextmanager
+from typing import Annotated
+
+from fastapi import Depends, FastAPI, HTTPException, Path, Query, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.exc import StaleDataError
+
+from app.auth import admin_only, check_login, create_token, current_user, hash_password
+from app.config import settings
+from app.database import Base, Session, engine, get_db
+from app.models import Server, User
+from app.schemas import ServerCreate, ServerOut, ServerUpdate, Token, UserCreate, UserOut
+from app.telemetry import FAILED_LOGINS, log, setup_telemetry, stop_traces</pre></article>
+<article class="file"><div><h4>روشن و خاموش شدن</h4><p>قبل از <code>yield</code> موقع روشن شدن اجرا می‌شود: جدول‌ها را می‌سازد و اگر هیچ کاربری نیست، ادمین را اضافه می‌کند. بعد از <code>yield</code> موقع خاموشی است: اتصال دیتابیس را می‌بندد و آخرین Traceها را می‌فرستد.</p></div>
+<pre>@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """On startup, create the tables and the first admin."""
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+    async with Session() as db:
+        if await db.scalar(select(User).limit(1)) is None:
+            password_hash = await hash_password(settings.admin_password)
+            db.add(User(username=settings.admin_username, password_hash=password_hash, role="admin"))
+            await db.commit()
+    yield
+    await engine.dispose()
+    await asyncio.to_thread(stop_traces)</pre></article>
+<article class="file"><div><h4>ساخت برنامه و میان‌برها</h4><p><code>app</code> خود برنامه است. <code>Depends</code> یعنی «قبل از این کار، اول آن یکی را انجام بده». پس <code>ADMIN</code> یعنی اول چک کن طرف ادمین است.</p></div>
+<pre>app = FastAPI(title="Server Inventory", lifespan=lifespan)
+setup_telemetry(app)
+
+Db = Annotated[AsyncSession, Depends(get_db)]
+LOGGED_IN = [Depends(current_user)]
+ADMIN = [Depends(admin_only)]
+MAX_NUMBER = 2**31 - 1</pre></article>
+<article class="file"><div><h4>جواب به فرم غلط</h4><p>اگر ورودی غلط باشد، می‌گوید کجای آن غلط است. خود ورودی را تکرار نمی‌کند، چون شاید پسورد داخلش باشد.</p></div>
+<pre>@app.exception_handler(RequestValidationError)
+async def bad_input(request: Request, error: RequestValidationError):
+    """Say what is wrong without repeating the input, which may hold a password."""
+    details = [{key: item[key] for key in ("type", "loc", "msg")} for item in error.errors()]
+    return JSONResponse({"detail": details}, 422)</pre></article>
+<article class="file"><div><h4>ذخیره کردن</h4><p><code>add</code> در لیست ذخیره می‌گذارد و <code>commit</code> واقعاً ذخیره می‌کند. اگر اسم تکراری بود، <code>rollback</code> همه چیز را به قبل برمی‌گرداند و <code>raise</code> خطای ۴۰۹ می‌دهد. اگر در همین لحظه کس دیگری آن را پاک کرده باشد، ۴۰۴ می‌دهد.</p></div>
+<pre>async def save(db: AsyncSession, item):
+    """Save an item, or explain why it cannot be saved."""
+    db.add(item)
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(409, "This name already exists")
+    except StaleDataError:
+        await db.rollback()
+        raise HTTPException(404, "Deleted by someone else")
+    return item</pre></article>
+<article class="file"><div><h4>پیدا کردن یک سرور</h4><p>سرور را با شماره‌اش پیدا می‌کند. اگر نبود، خطای ۴۰۴ می‌دهد. <code>FoundServer</code> میان‌بری است تا هر تابع مجبور نباشد این را تکرار کند.</p></div>
+<pre>async def find_server(server_id: Annotated[int, Path(ge=1, le=MAX_NUMBER)], db: Db) -&gt; Server:
+    server = await db.get(Server, server_id)
+    if server is None:
+        raise HTTPException(404, "Server not found")
+    return server
+
+
+FoundServer = Annotated[Server, Depends(find_server)]</pre></article>
+<article class="file"><div><h4>زنده‌ای؟</h4><p>فقط می‌گوید برنامه روشن است. ابزارهای دیگر با این آدرس حال برنامه را می‌پرسند.</p></div>
+<pre>@app.get("/health", tags=["health"])
+async def health():
+    return {"status": "ok"}</pre></article>
+<article class="file"><div><h4>لاگین</h4><p>یوزرنیم و پسورد را چک می‌کند. غلط باشد، یکی به شمارنده‌ی لاگین ناموفق اضافه می‌کند، Log می‌نویسد و ۴۰۱ می‌دهد. درست باشد، توکن می‌دهد.</p></div>
+<pre>@app.post("/auth/login", tags=["auth"])
+async def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: Db) -&gt; Token:
+    user = await check_login(db, form.username, form.password)
+    if user is None:
+        FAILED_LOGINS.inc()
+        log.warning("login failed")
+        raise HTTPException(401, "Wrong username or password")
+    return Token(access_token=create_token(user.username))</pre></article>
+<article class="file"><div><h4>کاربرها</h4><p>فقط ادمین می‌تواند کاربر بسازد یا لیستشان را ببیند. پسورد اول هش می‌شود و بعد ذخیره.</p></div>
+<pre>@app.post("/users", tags=["users"], status_code=201, response_model=UserOut, dependencies=ADMIN)
+async def create_user(data: UserCreate, db: Db):
+    password_hash = await hash_password(data.password)
+    return await save(db, User(username=data.username, password_hash=password_hash, role=data.role))
+
+
+@app.get("/users", tags=["users"], response_model=list[UserOut], dependencies=ADMIN)
+async def list_users(db: Db):
+    return await db.scalars(select(User).order_by(User.id))</pre></article>
+<article class="file"><div><h4>Create: ساختن سرور</h4><p><code>data</code> همان فرمی است که فرستاده‌ای. <code>model_dump()</code> آن را به داده‌ی ساده تبدیل می‌کند و <code>**</code> هر فیلد را سر جای خودش در <code>Server</code> می‌گذارد.</p></div>
+<pre>@app.post("/servers", tags=["servers"], status_code=201, response_model=ServerOut, dependencies=ADMIN)
+async def create_server(data: ServerCreate, db: Db):
+    return await save(db, Server(**data.model_dump()))</pre></article>
+<article class="file"><div><h4>Read: لیست سرورها</h4><p><code>limit</code> یعنی چند تا بده، حداکثر ۱۰۰. <code>offset</code> یعنی چند تای اول را رد کن. <code>order_by</code> به ترتیب شماره مرتب می‌کند.</p></div>
+<pre>@app.get("/servers", tags=["servers"], response_model=list[ServerOut], dependencies=LOGGED_IN)
+async def list_servers(
+    db: Db,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=MAX_NUMBER)] = 0,
+):
+    return await db.scalars(select(Server).order_by(Server.id).limit(limit).offset(offset))</pre></article>
+<article class="file"><div><h4>Read: یک سرور</h4><p><code>{server_id}</code> جای خالی در آدرس است. پیدا کردن سرور را <code>FoundServer</code> انجام داده، پس فقط برش می‌گرداند.</p></div>
+<pre>@app.get("/servers/{server_id}", tags=["servers"], response_model=ServerOut, dependencies=LOGGED_IN)
+async def get_server(server: FoundServer):
+    return server</pre></article>
+<article class="file"><div><h4>Update: تغییر</h4><p><code>exclude_unset=True</code> یعنی فقط فیلدهایی که فرستاده‌ای. حلقه‌ی <code>for</code> یکی‌یکی آن‌ها را عوض می‌کند و بعد ذخیره می‌شود.</p></div>
+<pre>@app.patch("/servers/{server_id}", tags=["servers"], response_model=ServerOut, dependencies=ADMIN)
+async def update_server(data: ServerUpdate, server: FoundServer, db: Db):
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(server, field, value)
+    return await save(db, server)</pre></article>
+<article class="file"><div><h4>Delete: حذف</h4><p><code>delete</code> علامت می‌زند که پاک شود و <code>commit</code> حذف را قطعی می‌کند. عدد ۲۰۴ یعنی انجام شد و جوابی برای نشان دادن نیست.</p></div>
+<pre>@app.delete("/servers/{server_id}", tags=["servers"], status_code=204, dependencies=ADMIN)
+async def delete_server(server: FoundServer, db: Db):
+    await db.delete(server)
+    await db.commit()</pre></article>
+<div class="fh" id="schemas"><h3><code>schemas.py</code> فرم سفارش</h3><p>ورودی را بررسی می‌کند و شکل خروجی را تعیین می‌کند.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p>Pydantic ابزاری است که داده را بررسی می‌کند.</p></div>
+<pre>from ipaddress import ip_address
+from typing import Annotated, Literal
+
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
+
+# PostgreSQL cannot store the zero byte in text.
+NO_ZERO_BYTE = r"^[^\x00]*$"
+
+
+def check_ip(value: str) -&gt; str:
+    return str(ip_address(value))</pre></article>
+<article class="file"><div><h4>قانون هر فیلد</h4><p><code>Name</code> متنی بین ۱ تا ۱۰۰ حرف است. <code>Ip</code> باید IP واقعی باشد؛ <code>check_ip</code> این را چک می‌کند. <code>Literal</code> یعنی فقط یکی از همین گزینه‌ها.</p></div>
+<pre>Name = Annotated[str, Field(min_length=1, max_length=100, pattern=NO_ZERO_BYTE)]
+Ip = Annotated[str, Field(max_length=45, pattern=r"^[0-9a-fA-F:.]+$"), AfterValidator(check_ip)]
+Environment = Literal["production", "test"]
+Status = Literal["active", "maintenance", "off"]
+Description = Annotated[str, Field(max_length=500, pattern=NO_ZERO_BYTE)]
+Role = Literal["admin", "viewer"]</pre></article>
+<article class="file"><div><h4>فرم ساختن سرور</h4><p><code>name</code> و <code>ip</code> اجباری‌اند. بقیه مقدار پیش‌فرض دارند، پس اگر نفرستی خودش پر می‌کند.</p></div>
+<pre>class ServerCreate(BaseModel):
+    name: Name
+    ip: Ip
+    environment: Environment = "test"
+    status: Status = "active"
+    description: Description = ""</pre></article>
+<article class="file"><div><h4>فرم تغییر سرور</h4><p>همه‌ی فیلدها اختیاری‌اند. مثلاً می‌توانی فقط <code>status</code> را بفرستی.</p></div>
+<pre>class ServerUpdate(BaseModel):
+    """Every field is optional: only the fields that are sent change."""
+
+    name: Name = None
+    ip: Ip = None
+    environment: Environment = None
+    status: Status = None
+    description: Description = None</pre></article>
+<article class="file"><div><h4>شکل جواب</h4><p><code>from_attributes</code> اجازه می‌دهد این فرم مستقیم از ردیف دیتابیس پر شود.</p></div>
+<pre>class ServerOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    ip: str
+    environment: str
+    status: str
+    description: str</pre></article>
+<article class="file"><div><h4>فرم کاربر جدید</h4><p>پسورد حداقل ۸ حرف است. اگر نقش را ننویسی، <code>viewer</code> می‌شود.</p></div>
+<pre>class UserCreate(BaseModel):
+    username: Annotated[str, Field(min_length=3, max_length=50, pattern=NO_ZERO_BYTE)]
+    password: Annotated[str, Field(min_length=8, max_length=128)]
+    role: Role = "viewer"</pre></article>
+<article class="file"><div><h4>شکل جواب کاربر</h4><p>هش پسورد عمداً اینجا نیست تا هیچ‌وقت بیرون نرود.</p></div>
+<pre>class UserOut(BaseModel):
+    """The password hash is left out on purpose."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    role: str</pre></article>
+<article class="file"><div><h4>شکل جواب لاگین</h4><p>توکن را برمی‌گرداند. <code>bearer</code> یعنی هر کس این توکن را دارد، اجازه‌ی ورود دارد. پس آن را به کسی نده.</p></div>
+<pre>class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"</pre></article>
+<div class="fh" id="models"><h3><code>models.py</code> قفسه‌های انبار</h3><p>شکل جدول‌های دیتابیس. هر کلاس یک جدول است و هر خط یک ستون.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p>SQLAlchemy پایتون را به SQL، زبان دیتابیس، تبدیل می‌کند.</p></div>
+<pre>from sqlalchemy import String
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.database import Base</pre></article>
+<article class="file"><div><h4>جدول کاربرها</h4><p><code>primary_key</code> شماره‌ی یکتای هر ردیف است. <code>unique</code> یعنی دو کاربر با یک اسم نداریم. فقط هش پسورد ذخیره می‌شود.</p></div>
+<pre>class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(50), unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    role: Mapped[str] = mapped_column(String(20))</pre></article>
+<article class="file"><div><h4>جدول سرورها</h4><p><code>String(100)</code> یعنی متن حداکثر ۱۰۰ حرف. <code>ip</code> جای ۴۵ حرف دارد چون IPv6 طولانی است.</p></div>
+<pre>class Server(Base):
+    __tablename__ = "servers"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100), unique=True)
+    ip: Mapped[str] = mapped_column(String(45))
+    environment: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(String(500))</pre></article>
+<div class="fh" id="database"><h3><code>database.py</code> در انبار</h3><p>برنامه را به PostgreSQL وصل می‌کند.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p>ابزارهای async دیتابیس و تنظیمات خودمان.</p></div>
+<pre>from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase
+
+from app.config import settings</pre></article>
+<article class="file"><div><h4>اتصال</h4><p><code>engine</code> موتور اتصال به دیتابیس است. <code>pool_pre_ping</code> قبل از استفاده چک می‌کند اتصال قطع نشده باشد.</p></div>
+<pre>engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+Session = async_sessionmaker(engine, expire_on_commit=False)</pre></article>
+<article class="file"><div><h4>پایه‌ی جدول‌ها</h4><p>همه‌ی جدول‌ها از این ساخته می‌شوند تا برنامه بداند چه جدول‌هایی دارد.</p></div>
+<pre>class Base(DeclarativeBase):
+    pass</pre></article>
+<article class="file"><div><h4>یک گفت‌وگو برای هر درخواست</h4><p><code>yield db</code> آن را به درخواست می‌دهد و <code>async with</code> آخر کار خودکار می‌بندد.</p></div>
+<pre>async def get_db():
+    """Give each request its own database session."""
+    async with Session() as db:
+        yield db</pre></article>
+<div class="fh" id="auth"><h3><code>auth.py</code> نگهبان</h3><p>می‌فهمد کی هستی و چه اجازه‌ای داری.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p><code>jwt</code> توکن می‌سازد و <code>pwdlib</code> پسورد را هش می‌کند.</p></div>
+<pre>import asyncio
+from datetime import datetime, timedelta, timezone
+from typing import Annotated
+
+import jwt
+from fastapi import Depends, HTTPException
+from fastapi.security import OAuth2PasswordBearer
+from pwdlib import PasswordHash
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.database import get_db
+from app.models import User</pre></article>
+<article class="file"><div><h4>آماده‌سازی</h4><p><code>hasher</code> دستگاه هش است. <code>oauth2</code> توکن را از درخواست برمی‌دارد و دکمه‌ی Authorize را به Swagger اضافه می‌کند.</p></div>
+<pre>hasher = PasswordHash.recommended()
+FAKE_HASH = hasher.hash("no-such-user")
+oauth2 = OAuth2PasswordBearer(tokenUrl="/auth/login")</pre></article>
+<article class="file"><div><h4>هش کردن پسورد</h4><p>هش عمداً کند است تا حدس زدن پسورد سخت شود. <code>to_thread</code> آن را کنار می‌برد تا بقیه‌ی درخواست‌ها معطل نشوند.</p></div>
+<pre>async def hash_password(password: str) -&gt; str:
+    # Hashing is slow, so it runs in a thread and does not block other requests.
+    return await asyncio.to_thread(hasher.hash, password)</pre></article>
+<article class="file"><div><h4>بررسی لاگین</h4><p>کاربر را پیدا می‌کند و پسورد را با هش مقایسه می‌کند. اگر کاربر نبود هم یک هش الکی چک می‌شود، تا کسی از سرعت جواب نفهمد کدام یوزرنیم وجود دارد.</p></div>
+<pre>async def check_login(db: AsyncSession, username: str, password: str) -&gt; User | None:
+    if "\x00" in username:
+        return None
+    user = await db.scalar(select(User).where(User.username == username))
+    # Unknown users get a hash check too, so response time does not reveal usernames.
+    stored = user.password_hash if user else FAKE_HASH
+    correct = await asyncio.to_thread(hasher.verify, password, stored)
+    return user if user and correct else None</pre></article>
+<article class="file"><div><h4>ساختن توکن</h4><p>داخل توکن اسم کاربر (<code>sub</code>) و زمان پایان (<code>exp</code>) هست. با <code>secret_key</code> امضا می‌شود تا کسی نتواند جعلش کند.</p></div>
+<pre>def create_token(username: str) -&gt; str:
+    expires = datetime.now(timezone.utc) + timedelta(minutes=settings.token_minutes)
+    return jwt.encode({"sub": username, "exp": expires}, settings.secret_key, "HS256")</pre></article>
+<article class="file"><div><h4>کی هستی؟</h4><p>امضا و زمان توکن را چک می‌کند و کاربر را از دیتابیس می‌آورد. هر جا مشکلی بود، ۴۰۱ می‌دهد.</p></div>
+<pre>async def current_user(
+    token: Annotated[str, Depends(oauth2)],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -&gt; User:
+    error = HTTPException(401, "Invalid or expired token", {"WWW-Authenticate": "Bearer"})
+    try:
+        data = jwt.decode(token, settings.secret_key, ["HS256"], options={"require": ["sub", "exp"]})
+    except jwt.InvalidTokenError:
+        raise error
+    user = await db.scalar(select(User).where(User.username == data["sub"]))
+    if user is None:
+        raise error
+    return user</pre></article>
+<article class="file"><div><h4>ادمین هستی؟</h4><p>اول <code>current_user</code> اجرا می‌شود. بعد اگر نقش ادمین نبود، ۴۰۳ می‌دهد.</p></div>
+<pre>async def admin_only(user: Annotated[User, Depends(current_user)]) -&gt; User:
+    if user.role != "admin":
+        raise HTTPException(403, "Admins only")
+    return user</pre></article>
+<div class="fh" id="config"><h3><code>config.py</code> دفتر مدیر</h3><p>تنظیمات و پسوردها را از فایل <code>.env</code> می‌خواند تا داخل کد نباشند.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p>ابزار خواندن تنظیمات.</p></div>
+<pre>from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict</pre></article>
+<article class="file"><div><h4>لیست تنظیمات</h4><p>آن‌هایی که <code>=</code> و مقدار دارند، پیش‌فرض دارند. بقیه باید در <code>.env</code> باشند، وگرنه برنامه روشن نمی‌شود. <code>min_length</code> یعنی حداقل طول.</p></div>
+<pre>class Settings(BaseSettings):
+    """Settings are read from the .env file."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+    secret_key: str = Field(min_length=32)
+    admin_username: str = "admin"
+    admin_password: str = Field(min_length=8)
+    token_minutes: int = 30
+    otlp_endpoint: str = ""</pre></article>
+<article class="file"><div><h4>خواندن</h4><p>یک بار فایل را می‌خواند و بقیه‌ی فایل‌ها از همین استفاده می‌کنند.</p></div>
+<pre>settings = Settings()</pre></article>
+<div class="fh" id="telemetry"><h3><code>telemetry.py</code> دوربین‌ها</h3><p>سخت‌ترین فایل است. آن را آخر بخوان و اگر همه‌اش را نفهمیدی نگران نباش.</p></div>
+<article class="file"><div><h4>آوردن ابزارها</h4><p>OpenTelemetry برای Trace و Prometheus برای Metric.</p></div>
+<pre>import json
+import logging
+import time
+
+from fastapi import FastAPI, Request, Response
+from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+from opentelemetry.sdk.resources import Resource
+from opentelemetry.sdk.trace import TracerProvider
+from opentelemetry.sdk.trace.export import BatchSpanProcessor
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
+
+from app.config import settings
+from app.database import engine</pre></article>
+<article class="file"><div><h4>شمارنده‌ها</h4><p><code>Counter</code> فقط بالا می‌رود، مثل کیلومترشمار. <code>Histogram</code> زمان‌ها را دسته‌بندی می‌کند، مثلاً چند درخواست زیر ۱۰۰ میلی‌ثانیه بوده.</p></div>
+<pre>log = logging.getLogger("inventory")
+
+REQUESTS = Counter("http_requests_total", "Number of requests", ["method", "path", "status"])
+DURATION = Histogram("http_request_duration_seconds", "Request duration", ["method", "path"])
+FAILED_LOGINS = Counter("failed_logins_total", "Number of failed logins")</pre></article>
+<article class="file"><div><h4>شکل هر خط Log</h4><p>هر Log را یک خط JSON می‌کند تا ابزارها راحت بخوانند. <code>trace_id</code> آن را به Trace همان درخواست وصل می‌کند.</p></div>
+<pre>class JsonFormatter(logging.Formatter):
+    """Write each log as one JSON line with the trace id of its request."""
+
+    def format(self, record):
+        line = {
+            "time": self.formatTime(record),
+            "level": record.levelname,
+            "message": record.getMessage(),
+            "trace_id": format(trace.get_current_span().get_span_context().trace_id, "032x"),
+        }
+        line.update(getattr(record, "data", {}))
+        if record.exc_info:
+            line["error"] = self.formatException(record.exc_info)
+        return json.dumps(line, ensure_ascii=False)</pre></article>
+<article class="file"><div><h4>روشن کردن Log</h4><p>می‌گوید Logها با همین شکل در ترمینال نوشته شوند.</p></div>
+<pre>def setup_logs():
+    handler = logging.StreamHandler()
+    handler.setFormatter(JsonFormatter())
+    log.addHandler(handler)
+    log.setLevel(logging.INFO)
+    log.propagate = False</pre></article>
+<article class="file"><div><h4>روشن کردن Trace</h4><p>از هر درخواست و هر کار دیتابیس خودکار Trace می‌سازد. اگر <code>otlp_endpoint</code> خالی باشد، جایی فرستاده نمی‌شود.</p></div>
+<pre>def setup_traces(app: FastAPI):
+    provider = TracerProvider(resource=Resource.create({"service.name": "server-inventory"}))
+    if settings.otlp_endpoint:
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(settings.otlp_endpoint)))
+    trace.set_tracer_provider(provider)
+    FastAPIInstrumentor.instrument_app(app, excluded_urls="/metrics,/health")
+    SQLAlchemyInstrumentor().instrument(engine=engine.sync_engine)</pre></article>
+<article class="file"><div><h4>خاموش کردن Trace</h4><p>قبل از خاموشی، آخرین Traceها را می‌فرستد تا گم نشوند.</p></div>
+<pre>def stop_traces():
+    """Send the last traces before the app stops."""
+    trace.get_tracer_provider().shutdown()</pre></article>
+<article class="file"><div><h4>دوربین اصلی</h4><p>زمان را می‌گیرد، با <code>call_next</code> می‌گذارد درخواست کارش را بکند، و در <code>finally</code> شمارنده را بالا می‌برد و Log می‌نویسد. <code>finally</code> یعنی «چه خطا داد چه نداد، این را انجام بده».</p></div>
+<pre>async def watch_requests(request: Request, call_next):
+    """Record a log line and metrics for every request."""
+    start = time.perf_counter()
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    except Exception:
+        log.exception("request crashed")
+        raise
+    finally:
+        seconds = time.perf_counter() - start
+        route = request.scope.get("route")
+        # The route template keeps /servers/1 and /servers/2 in one metric.
+        path = getattr(route, "path", "unknown")
+        REQUESTS.labels(request.method, path, status).inc()
+        DURATION.labels(request.method, path).observe(seconds)
+        data = {"method": request.method, "path": path, "status": status, "ms": round(seconds * 1000, 1)}
+        log.info("request", extra={"data": data})</pre></article>
+<article class="file"><div><h4>نمایش Metric</h4><p>عددها را در آدرس <code>/metrics</code> نشان می‌دهد.</p></div>
+<pre>async def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)</pre></article>
+<article class="file"><div><h4>روشن کردن همه</h4><p>هر سه دوربین را به برنامه وصل می‌کند. <code>main.py</code> فقط همین یکی را صدا می‌زند.</p></div>
+<pre>def setup_telemetry(app: FastAPI):
+    setup_logs()
+    app.middleware("http")(watch_requests)
+    app.add_api_route("/metrics", metrics, include_in_schema=False)
+    setup_traces(app)</pre></article>
+</div></section>
+
+<section class="band soft" id="crud"><div class="in"><h2>چهار کار اصلی روی سرورها</h2>
+<dl style="grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))">
+<div><dt>ساختن</dt><dd><code>POST /servers</code><br>فقط ادمین</dd></div>
+<div><dt>خواندن</dt><dd><code>GET /servers</code><br>هر کسی که لاگین کرده</dd></div>
+<div><dt>تغییر</dt><dd><code>PATCH /servers/1</code><br>فقط ادمین. فقط چیزی که بفرستی عوض می‌شود.</dd></div>
+<div><dt>حذف</dt><dd><code>DELETE /servers/1</code><br>فقط ادمین</dd></div></dl></div></section>
+
+<section class="band" id="codes"><div class="in"><h2>عدد جواب یعنی چه؟</h2>
+<p>اگر با ۲ شروع شود، کار انجام شده. اگر با ۴ شروع شود، درخواست تو مشکل دارد. اگر با ۵ شروع شود، خود برنامه خراب شده.</p>
+<dl><div><dt><code>401</code></dt><dd>نمی‌دانم کی هستی. لاگین کن.</dd></div>
+<div><dt><code>403</code></dt><dd>می‌شناسمت، ولی اجازه نداری.</dd></div>
+<div><dt><code>404</code></dt><dd>چنین سروری نیست.</dd></div>
+<div><dt><code>409</code></dt><dd>این اسم قبلاً ثبت شده.</dd></div>
+<div><dt><code>422</code></dt><dd>فرم را اشتباه پر کرده‌ای.</dd></div>
+<div><dt><code>201</code> و <code>204</code></dt><dd>ساخته شد، و حذف شد.</dd></div></dl></div></section>
+
+<section class="band soft" id="watch"><div class="in"><h2>سه جور دوربین</h2>
+<dl class="three"><div><dt>Log: چه شد؟</dt><dd>یک خط برای هر درخواست، در همان ترمینال. هر خط <code>trace_id</code> دارد تا بفهمی مال کدام درخواست است.</dd></div>
+<div><dt>Metric: وضع کلی چطور است؟</dt><dd>عددها، مثل تعداد درخواست‌ها و لاگین‌های ناموفق. در آدرس <code>/metrics</code> می‌بینی.</dd></div>
+<div><dt>Trace: کجا کند بود؟</dt><dd>مسیر یک درخواست و زمان هر قسمتش. برای دیدنش ابزاری مثل Tempo لازم است که هنوز بالا نیاورده‌ایم.</dd></div></dl></div></section>
+
+<section class="band" id="run"><div class="in"><h2>خودت اجرایش کن</h2>
+<p>اول باید PostgreSQL روشن باشد و آدرسش در فایل <code>.env</code> جلوی <code>DATABASE_URL</code> نوشته شده باشد.</p>
+<div class="run"><div><pre id="cmd">cd ~/Projects/server-inventory
+.venv/bin/fastapi dev app/main.py</pre><button class="copy" id="copy">کپی دستورها</button></div>
+<ol style="margin:0;padding-inline-start:22px"><li>در یک ترمینال دیگر، در همان پوشه، با <code>grep ADMIN .env</code> پسورد ادمین را ببین.</li>
+<li>آدرس <code>http://127.0.0.1:8000/docs</code> را باز کن. این Swagger است.</li>
+<li>دکمه‌ی Authorize را بزن و لاگین کن.</li>
+<li>در <code>POST /servers</code> یک سرور بساز و با <code>GET /servers</code> ببینش.</li>
+<li>برای خاموش کردن برنامه <code>Ctrl+C</code> بزن.</li></ol></div></div></section>
+
+<section class="band soft" id="quiz"><div class="in"><h2>اول حدس بزن، بعد جواب را باز کن</h2>
+<details><summary>بدون لاگین، لیست سرورها را می‌خواهی. چه عددی می‌گیری و از کدام فایل؟</summary><p>عدد ۴۰۱ از <code>auth.py</code>. توکن نداری، پس نگهبان نمی‌شناسدت.</p></details>
+<details><summary>می‌خواهی سرورها یک ستون «مکان» هم داشته باشند. کدام فایل‌ها عوض می‌شوند؟</summary><p>فایل <code>models.py</code> برای ستون جدول و <code>schemas.py</code> برای فرم ورودی و خروجی. جدولی که قبلاً ساخته شده هم باید جدا تغییر کند. ابزار Alembic برای همین است و هنوز اضافه‌اش نکرده‌ایم.</p></details>
+<details><summary>چرا جلوی کارهای دیتابیس <code>await</code> هست؟</summary><p>چون جواب دیتابیس کمی طول می‌کشد. با <code>await</code> برنامه در این فاصله به درخواست‌های دیگر می‌رسد.</p></details>
+<details><summary>اگر در حذف سرور، خط <code>await db.commit()</code> نباشد، سرور پاک می‌شود؟</summary><p>نه. بدون <code>commit</code> حذف قطعی نمی‌شود و وقتی Session بسته شود، همه چیز به حالت قبل برمی‌گردد.</p></details>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const stops=[['دوربین','telemetry.py','زمان می‌گیرد'],['نگهبان','auth.py','کی هستی؟ اجازه داری؟'],['فرم سفارش','schemas.py','داده درست است؟'],['گارسون','main.py','کار را انجام می‌دهد'],['انبار','models.py, database.py','در PostgreSQL ذخیره می‌کند']];
+const cases=[
+['همه چیز درست',9,201,'سرور ساخته شد و در دیتابیس ماند.'],
+['بدون لاگین',1,401,'توکن نداری. نگهبان نمی‌داند کی هستی.'],
+['کاربر viewer',1,403,'نگهبان تو را می‌شناسد، ولی viewer فقط اجازه‌ی دیدن دارد.'],
+['IP غلط',2,422,'آدرس 999.1.1.1 وجود ندارد. فرم رد شد و چیزی به دیتابیس نرسید.'],
+['اسم تکراری',4,409,'یک web-1 دیگر هست. دیتابیس به خاطر unique=True قبولش نکرد.']];
+const show=n=>{
+ const [,stop,num,why]=cases[n];
+ $('road').innerHTML=stops.map(([t,f,d],i)=>`<li style="--i:${i}"><b>${t}</b><code>${f}</code><span>${d}</span></li>`).join('');
+ $('road').offsetWidth;
+ [...$('road').children].forEach((e,i)=>{e.className=i<stop?'ok':i===stop?'no':''});
+ $('num').textContent=num;$('why').textContent=why+' دوربین هم در هر حالت یک Log می‌نویسد.';
+ [...$('pick').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+};
+$('pick').innerHTML=cases.map(c=>`<button>${c[0]}</button>`).join('');
+[...$('pick').children].forEach((b,i)=>b.onclick=()=>show(i));
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);$('copy').textContent='کپی شد'}catch{$('copy').textContent='نشد، دستی انتخاب کن'}};
+show(3);
+}
+</script></body></html>
